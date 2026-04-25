@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pengumuman Kelulusan SMKN 1 Palopo 2025/2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&display=swap');
+        
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: linear-gradient(rgba(15, 23, 42, 0.85), rgba(30, 64, 175, 0.85)), 
+                        url('https://lh3.googleusercontent.com/d/1ZhjvNR3z1oP-KIwrW-37bdtzAQPoCisU') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh; 
+            color: #1e293b; 
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.98); 
+            backdrop-filter: blur(10px);
+            border-radius: 1.25rem; 
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5); 
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-result { animation: popIn 0.3s ease-out forwards; }
+
+        @keyframes glowPulse {
+            0% { box-shadow: 0 0 5px rgba(5, 150, 105, 0.4); }
+            50% { box-shadow: 0 0 15px rgba(5, 150, 105, 0.6); }
+            100% { box-shadow: 0 0 5px rgba(5, 150, 105, 0.4); }
+        }
+        .status-lulus { 
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%); 
+            color: white; 
+            position: relative;
+            overflow: hidden;
+            animation: glowPulse 2s infinite ease-in-out;
+        }
+
+        .status-tdk { 
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%); 
+            color: white; 
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        .text-float { display: inline-block; animation: float 3s infinite ease-in-out; }
+
+        #starCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .data-label {
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #2563eb;
+            margin-bottom: 2px;
+        }
+
+        .data-value {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #1e293b;
+            line-height: 1.2;
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <div class="w-full max-w-md md:max-w-xl">
+        <!-- Bagian Header -->
+        <div class="text-white text-center mb-4 px-2">
+            <div class="flex justify-center mb-3">
+                <div class="bg-white p-1 rounded-full shadow-lg">
+                    <img src="https://lh3.googleusercontent.com/d/1Zx_-Jl-nXt0QC31kmsUUqdINEMay7adY" 
+                         alt="Logo SMKN 1 Palopo" 
+                         class="h-14 w-14 object-contain">
+                </div>
+            </div>
+            <h1 class="text-xl md:text-2xl font-black tracking-tight uppercase leading-none mb-1">SMKN 1 Palopo</h1>
+            <p class="text-[10px] md:text-xs opacity-90 font-medium tracking-[0.2em] uppercase italic">Pengumuman Kelulusan 2025/2026</p>
+        </div>
+
+        <!-- Kartu Utama Pencarian -->
+        <div id="searchSection" class="glass-card p-4 md:p-6 mb-4 border border-white/20">
+            <div class="mb-2 text-center">
+                <h2 class="text-sm font-bold mb-3 text-slate-700">Cek Status Murid</h2>
+                <div class="relative w-full">
+                    <input type="text" id="searchInput" 
+                        class="w-full px-4 py-3 rounded-full border-2 border-slate-100 focus:border-blue-600 focus:outline-none text-sm transition-all shadow-sm"
+                        placeholder="Nama atau NISN Murid...">
+                    <button onclick="searchData()" 
+                        class="absolute right-1 top-1 bg-blue-700 hover:bg-blue-800 text-white p-2 rounded-full transition-all active:scale-95">
+                        <i class="fas fa-search px-2"></i>
+                    </button>
+                </div>
+                <p class="mt-2 text-[9px] text-slate-400 italic leading-tight">*Gunakan Nama Lengkap atau NISN sesuai data sekolah.</p>
+            </div>
+        </div>
+
+        <!-- UI Loading -->
+        <div id="loading" class="hidden py-10 text-center glass-card mb-4">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-700 border-t-transparent mb-2"></div>
+            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Mencari data...</p>
+        </div>
+
+        <!-- UI Hasil -->
+        <div id="resultArea" class="hidden animate-result">
+            <div class="glass-card p-4 md:p-6 mb-4 border border-white/20">
+                <div class="space-y-2 mb-4">
+                    <!-- Nama Lengkap (Diperbesar) -->
+                    <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 shadow-sm">
+                        <p class="data-label text-blue-700 mb-1">Nama Lengkap Murid</p>
+                        <p id="resNama" class="text-xl md:text-2xl font-black text-slate-900 uppercase leading-tight tracking-tight">-</p>
+                    </div>
+                    
+                    <!-- Grid NISN & NIPD -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <p class="data-label">NISN</p>
+                            <p id="resNISN" class="data-value">-</p>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <p class="data-label">NIPD</p>
+                            <p id="resNIPD" class="data-value">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Program Keahlian -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                        <p class="data-label">Program Keahlian</p>
+                        <p id="resProg" class="text-xs font-bold text-slate-800 uppercase">-</p>
+                    </div>
+
+                    <!-- Konsentrasi Keahlian & Kelas -->
+                    <div class="grid grid-cols-5 gap-2">
+                        <div class="col-span-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <p class="data-label">Konsentrasi Keahlian</p>
+                            <p id="resKons" class="text-[10px] font-bold text-slate-800 uppercase leading-tight">-</p>
+                        </div>
+                        <div class="col-span-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <p class="data-label">Kelas</p>
+                            <p id="resKelas" class="data-value">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tampilan Status Kelulusan -->
+                <div id="statusBox" class="p-5 md:p-6 rounded-2xl text-center shadow-lg relative overflow-hidden transition-all duration-500">
+                    <canvas id="starCanvas"></canvas>
+                    <div class="relative z-10">
+                        <p class="text-[9px] uppercase font-black tracking-[0.2em] mb-1 opacity-90">Keterangan Hasil</p>
+                        <h3 id="resKet" class="text-3xl md:text-5xl font-black tracking-tighter uppercase italic text-float">-</h3>
+                        <div id="congratsIcon" class="mt-1">
+                            <i class="fas fa-certificate text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- UI Error -->
+        <div id="errorArea" class="hidden glass-card p-6 mb-4 text-center">
+            <div class="bg-red-50 inline-block p-3 rounded-full mb-2">
+                <i class="fas fa-user-slash text-red-500 text-xl"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800 mb-1">Data Tidak Ditemukan</h3>
+            <p class="text-[10px] text-slate-500 px-6 leading-relaxed mb-4">Pastikan penulisan Nama atau NISN sudah benar.</p>
+        </div>
+
+        <!-- Footer Area (Informasi + Tombol Paling Bawah) -->
+        <div class="w-full flex flex-col gap-4">
+            <div class="text-center text-white/90 px-4 py-4 bg-black/30 rounded-2xl backdrop-blur-sm border border-white/10 shadow-lg">
+                <p class="text-[9px] italic mb-2 font-light leading-snug">"Jika terdapat perbedaan data, acuan utama adalah dokumen resmi fisik dari SMKN 1 Palopo."</p>
+                <div class="pt-2 border-t border-white/10">
+                    <p class="text-[8px] font-bold tracking-widest uppercase">@ Pusat Data Akademik SMKN 1 Palopo</p>
+                </div>
+            </div>
+
+            <!-- Tombol Cek Murid Lain (Paling Bawah) -->
+            <div id="bottomActionArea" class="hidden animate-result">
+                <button onclick="resetSearch()" class="w-full py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-black text-xs uppercase tracking-[0.3em] transition-all active:scale-95 flex items-center justify-center gap-3 border border-white/20 backdrop-blur-sm shadow-xl">
+                    <i class="fas fa-search-plus text-sm"></i> Cek Murid Lain
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSw1nnO04UrbFP7cE_U0enoRO26Mj0Krt7wb96W3FTr4ia6jWUQyzpnWeHMFFbpsA/pub?gid=1524609321&single=true&output=csv';
+        let graduationData = [];
+        let stars = [];
+        let animationFrameId;
+
+        async function init() {
+            try {
+                const response = await fetch(CSV_URL);
+                const rawText = await response.text();
+                const lines = rawText.split(/\r?\n/).filter(line => line.trim() !== "");
+                if (lines.length === 0) return;
+                const delimiter = lines[0].includes(';') ? ';' : ',';
+                const headers = lines[0].split(delimiter).map(h => h.trim().replace(/^"|"$/g, '').toUpperCase());
+                graduationData = lines.slice(1).map(line => {
+                    const values = line.split(delimiter).map(v => v.trim().replace(/^"|"$/g, ''));
+                    const obj = {};
+                    headers.forEach((header, index) => { obj[header] = values[index] || ""; });
+                    return obj;
+                });
+            } catch (err) { console.error("Gagal mengambil data:", err); }
+        }
+
+        function initStars() {
+            const canvas = document.getElementById('starCanvas');
+            const ctx = canvas.getContext('2d');
+            const box = document.getElementById('statusBox');
+            if(!canvas || !box) return;
+            canvas.width = box.offsetWidth;
+            canvas.height = box.offsetHeight;
+            stars = [];
+            for(let i=0; i<25; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 1.5 + 0.5,
+                    speed: Math.random() * 0.4 + 0.1,
+                    opacity: Math.random()
+                });
+            }
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = "white";
+                stars.forEach(s => {
+                    s.y -= s.speed;
+                    if(s.y < 0) s.y = canvas.height;
+                    ctx.globalAlpha = Math.abs(Math.sin(Date.now() * 0.002 + s.opacity * 5));
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                animationFrameId = requestAnimationFrame(animate);
+            }
+            if(animationFrameId) cancelAnimationFrame(animationFrameId);
+            animate();
+        }
+
+        function resetSearch() {
+            document.getElementById('searchInput').value = "";
+            document.getElementById('resultArea').classList.add('hidden');
+            document.getElementById('errorArea').classList.add('hidden');
+            document.getElementById('bottomActionArea').classList.add('hidden');
+            document.getElementById('searchSection').classList.remove('hidden');
+            document.getElementById('searchInput').focus();
+            if(animationFrameId) cancelAnimationFrame(animationFrameId);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function searchData() {
+            const queryInput = document.getElementById('searchInput');
+            const query = queryInput.value.trim().toLowerCase();
+            const resultArea = document.getElementById('resultArea');
+            const errorArea = document.getElementById('errorArea');
+            const loading = document.getElementById('loading');
+            const searchSection = document.getElementById('searchSection');
+            const bottomAction = document.getElementById('bottomActionArea');
+
+            if (!query) return;
+            queryInput.blur();
+
+            resultArea.classList.add('hidden');
+            errorArea.classList.add('hidden');
+            bottomAction.classList.add('hidden');
+            loading.classList.remove('hidden');
+
+            setTimeout(() => {
+                loading.classList.add('hidden');
+                const found = graduationData.find(item => {
+                    const studentName = (item.NAMA || "").toLowerCase();
+                    const studentNISN = (item.NISN || "").toString().toLowerCase();
+                    return studentName.includes(query) || studentNISN === query;
+                });
+
+                if (found) {
+                    document.getElementById('resNama').innerText = found.NAMA || '-';
+                    document.getElementById('resNISN').innerText = found.NISN || '-';
+                    document.getElementById('resNIPD').innerText = found.NIPD || '-';
+                    document.getElementById('resProg').innerText = found["PROGRAM KEAHLIAN"] || found["Program Keahlian"] || '-';
+                    document.getElementById('resKons').innerText = found["KONSENTRASI KEAHLIAN"] || found["Konsentrasi Keahlian"] || '-';
+                    document.getElementById('resKelas').innerText = (found.KELAS || found.Kelas || '-');
+                    
+                    const ket = (found.KETERANGAN || found.KET || "LULUS").toUpperCase();
+                    const statusBox = document.getElementById('statusBox');
+                    const resKet = document.getElementById('resKet');
+                    const icon = document.getElementById('congratsIcon');
+                    
+                    resKet.innerText = ket;
+
+                    if (ket.includes("LULUS") && !ket.includes("TIDAK")) {
+                        statusBox.className = "p-5 md:p-6 rounded-2xl text-center shadow-lg relative overflow-hidden transition-all duration-500 status-lulus";
+                        icon.innerHTML = '<i class="fas fa-graduation-cap text-2xl animate-bounce"></i>';
+                        setTimeout(initStars, 100);
+                    } else {
+                        statusBox.className = "p-5 md:p-6 rounded-2xl text-center shadow-lg relative overflow-hidden transition-all duration-500 status-tdk";
+                        icon.innerHTML = '<i class="fas fa-times-circle text-2xl animate-pulse"></i>';
+                        if(animationFrameId) cancelAnimationFrame(animationFrameId);
+                    }
+                    
+                    searchSection.classList.add('hidden');
+                    resultArea.classList.remove('hidden');
+                    bottomAction.classList.remove('hidden');
+                    
+                    setTimeout(() => {
+                        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                    }, 100);
+                } else {
+                    errorArea.classList.remove('hidden');
+                    bottomAction.classList.remove('hidden');
+                }
+            }, 600);
+        }
+
+        document.getElementById('searchInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') searchData(); });
+        window.addEventListener('DOMContentLoaded', init);
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('starCanvas');
+            const box = document.getElementById('statusBox');
+            if(canvas && box) {
+                canvas.width = box.offsetWidth;
+                canvas.height = box.offsetHeight;
+            }
+        });
+    </script>
+</body>
+</html>
